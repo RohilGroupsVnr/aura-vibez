@@ -3,474 +3,459 @@
 
 <head>
   <meta charset="UTF-8">
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AURA — Women's Kurta Sets, Dresses &amp; Sarees Online in
-    India</title>
+
+  <!-- Google Search Console Verification -->
+  <meta name="google-site-verification" content="5Tw5PjWivv15haNTnTfWOub7FUTfy6gdF279jWv5aAg">
+
+  <title>AURA — Women's Kurta Sets, Dresses &amp; Sarees Online in India</title>
+
   <link rel="icon" type="image/png" href="../assets/favicon.png">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <link
     href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap"
     rel="stylesheet">
+
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/subscribe-popup.css">
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/aura-newsletter-popup.css">
   <link rel="stylesheet" href="css/login-popup.css">
-  <script>
-    try { if (localStorage.getItem('aura_auth_hint') === '1') document.documentElement.classList.add('is-user'); } catch (e) { }
-  </script>
 
-  <!-- ===== MOTION SECTION & LOGIN CSS (navbar / mobile menu CSS now lives in js/navbar.js) ===== -->
-  <style>
-    @keyframes slideIn {
-      from {
-        transform: translateX(100%);
-        opacity: 0;
-      }
+  <!-- Keep your existing SEO, Open Graph, and other meta tags below -->
 
-      to {
-        transform: translateX(0);
-        opacity: 1;
-      }
+</head>
+
+
+<script>
+  try { if (localStorage.getItem('aura_auth_hint') === '1') document.documentElement.classList.add('is-user'); } catch (e) { }
+</script>
+
+<!-- ===== MOTION SECTION & LOGIN CSS (navbar / mobile menu CSS now lives in js/navbar.js) ===== -->
+<style>
+  @keyframes slideIn {
+    from {
+      transform: translateX(100%);
+      opacity: 0;
     }
 
-    .wishlist-btn {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      z-index: 5;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(255, 255, 255, 0.9);
-      color: #333;
-      font-size: 18px;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      transition: all 0.3s ease;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    to {
+      transform: translateX(0);
+      opacity: 1;
     }
+  }
 
-    .wishlist-btn:hover {
-      transform: scale(1.1);
-      background: #fff;
-    }
+  .wishlist-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 5;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.9);
+    color: #333;
+    font-size: 18px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
 
+  .wishlist-btn:hover {
+    transform: scale(1.1);
+    background: #fff;
+  }
+
+  #motion-section .hm-motion {
+    display: flex;
+    gap: 10px;
+    height: clamp(360px, 64vh, 560px);
+    padding-inline: var(--hm-pad);
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #motion-section .hm-motion.dragging {
+    cursor: grabbing;
+  }
+
+  #motion-section .hm-motion.dragging .hm-pane {
+    transition-duration: .45s;
+  }
+
+  #motion-section .hm-pane {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    border-radius: 4px;
+    color: #fff;
+    transition: flex .9s cubic-bezier(.2, .8, .2, 1), filter .9s cubic-bezier(.2, .8, .2, 1);
+    filter: grayscale(1) brightness(.85);
+    display: block;
+    -webkit-user-drag: none;
+  }
+
+  #motion-section .hm-pane.on {
+    flex: 7;
+    filter: none;
+  }
+
+  #motion-section .hm-pane .hm-ph {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, var(--g1, #D3567E), var(--g2, #6E0E33));
+  }
+
+  #motion-section .hm-pane .hm-ph>img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    -webkit-user-drag: none;
+  }
+
+  #motion-section .hm-pane::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(0deg, rgba(15, 4, 9, .8), transparent 55%);
+  }
+
+  #motion-section .hm-pane .lab {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    bottom: 18px;
+    writing-mode: vertical-rl;
+    transform: translateX(-50%) rotate(180deg);
+    font-size: .78rem;
+    letter-spacing: .26em;
+    text-transform: uppercase;
+    transition: opacity .4s;
+  }
+
+  #motion-section .hm-pane.on .lab {
+    opacity: 0;
+  }
+
+  #motion-section .hm-pane .cap {
+    position: absolute;
+    z-index: 3;
+    left: 24px;
+    bottom: 24px;
+    right: 24px;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: all .7s cubic-bezier(.2, .8, .2, 1) .2s;
+  }
+
+  #motion-section .hm-pane.on .cap {
+    opacity: 1;
+    transform: none;
+  }
+
+  #motion-section .hm-pane .cap small {
+    display: block;
+    font-size: .74rem;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+    opacity: .8;
+  }
+
+  #motion-section .hm-pane .cap b {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    line-height: 1.05;
+    margin: 4px 0 8px;
+  }
+
+  #motion-section .hm-pane .cap u {
+    font-size: .76rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    text-underline-offset: 4px;
+  }
+
+  @media (max-width: 1000px) {
     #motion-section .hm-motion {
-      display: flex;
-      gap: 10px;
-      height: clamp(360px, 64vh, 560px);
-      padding-inline: var(--hm-pad);
-      cursor: grab;
-      touch-action: pan-y;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    #motion-section .hm-motion.dragging {
-      cursor: grabbing;
-    }
-
-    #motion-section .hm-motion.dragging .hm-pane {
-      transition-duration: .45s;
+      flex-direction: column;
+      height: auto;
     }
 
     #motion-section .hm-pane {
-      position: relative;
-      flex: 1;
-      overflow: hidden;
-      border-radius: 4px;
-      color: #fff;
-      transition: flex .9s cubic-bezier(.2, .8, .2, 1), filter .9s cubic-bezier(.2, .8, .2, 1);
-      filter: grayscale(1) brightness(.85);
-      display: block;
-      -webkit-user-drag: none;
+      flex: none;
+      height: 70px;
+      transition: height .8s cubic-bezier(.2, .8, .2, 1), filter .8s cubic-bezier(.2, .8, .2, 1);
     }
 
     #motion-section .hm-pane.on {
-      flex: 7;
-      filter: none;
-    }
-
-    #motion-section .hm-pane .hm-ph {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(160deg, var(--g1, #D3567E), var(--g2, #6E0E33));
-    }
-
-    #motion-section .hm-pane .hm-ph>img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: 1;
-      -webkit-user-drag: none;
-    }
-
-    #motion-section .hm-pane::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      background: linear-gradient(0deg, rgba(15, 4, 9, .8), transparent 55%);
+      flex: none;
+      height: clamp(280px, 90vw, 380px);
     }
 
     #motion-section .hm-pane .lab {
-      position: absolute;
-      z-index: 3;
-      left: 50%;
-      bottom: 18px;
-      writing-mode: vertical-rl;
-      transform: translateX(-50%) rotate(180deg);
-      font-size: .78rem;
-      letter-spacing: .26em;
-      text-transform: uppercase;
-      transition: opacity .4s;
-    }
-
-    #motion-section .hm-pane.on .lab {
-      opacity: 0;
-    }
-
-    #motion-section .hm-pane .cap {
-      position: absolute;
-      z-index: 3;
-      left: 24px;
-      bottom: 24px;
-      right: 24px;
-      opacity: 0;
-      transform: translateY(16px);
-      transition: all .7s cubic-bezier(.2, .8, .2, 1) .2s;
-    }
-
-    #motion-section .hm-pane.on .cap {
-      opacity: 1;
+      writing-mode: horizontal-tb;
       transform: none;
+      left: 20px;
+      bottom: 50%;
+      margin-bottom: -.6em;
     }
+  }
 
-    #motion-section .hm-pane .cap small {
-      display: block;
-      font-size: .74rem;
-      letter-spacing: .24em;
-      text-transform: uppercase;
-      opacity: .8;
-    }
+  /* ===== LOGIN POPUP CSS ===== */
+  .aura-login-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 121;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(20, 8, 14, .58);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .35s ease, visibility .35s;
+  }
 
-    #motion-section .hm-pane .cap b {
-      display: block;
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 500;
-      font-size: clamp(1.8rem, 3vw, 2.6rem);
-      line-height: 1.05;
-      margin: 4px 0 8px;
-    }
+  .aura-login-overlay.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
 
-    #motion-section .hm-pane .cap u {
-      font-size: .76rem;
-      letter-spacing: .2em;
-      text-transform: uppercase;
-      text-underline-offset: 4px;
-    }
+  .aura-login-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(780px, 100%);
+    min-height: 440px;
+    overflow: hidden;
+    background: #FFF9F0;
+    color: #2B1B21;
+    border-radius: 18px;
+    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .55);
+    transform: translateY(24px) scale(.97);
+    transition: transform .5s cubic-bezier(.2, .8, .2, 1);
+  }
 
-    @media (max-width: 1000px) {
-      #motion-section .hm-motion {
-        flex-direction: column;
-        height: auto;
-      }
+  .aura-login-overlay.show .aura-login-card {
+    transform: none;
+  }
 
-      #motion-section .hm-pane {
-        flex: none;
-        height: 70px;
-        transition: height .8s cubic-bezier(.2, .8, .2, 1), filter .8s cubic-bezier(.2, .8, .2, 1);
-      }
+  .aura-login-x {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 3;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    color: #2B1B21;
+    border: 0;
+    cursor: pointer;
+    font-size: 1.15rem;
+    box-shadow: 0 4px 14px -6px rgba(0, 0, 0, .4);
+    transition: transform .3s, background .3s, color .3s;
+  }
 
-      #motion-section .hm-pane.on {
-        flex: none;
-        height: clamp(280px, 90vw, 380px);
-      }
+  .aura-login-x:hover {
+    transform: rotate(90deg);
+    background: #A3194A;
+    color: #fff;
+  }
 
-      #motion-section .hm-pane .lab {
-        writing-mode: horizontal-tb;
-        transform: none;
-        left: 20px;
-        bottom: 50%;
-        margin-bottom: -.6em;
-      }
-    }
+  .aura-login-img {
+    position: relative;
+    background: linear-gradient(160deg, #D3567E, #6E0E33);
+    min-height: 240px;
+  }
 
-    /* ===== LOGIN POPUP CSS ===== */
-    .aura-login-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 121;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      background: rgba(20, 8, 14, .58);
-      -webkit-backdrop-filter: blur(4px);
-      backdrop-filter: blur(4px);
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity .35s ease, visibility .35s;
-    }
+  .aura-login-img img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
 
-    .aura-login-overlay.show {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-    }
+  .aura-login-body {
+    padding: 44px 40px 36px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
 
+  .aura-login-eyebrow {
+    display: block;
+    margin-bottom: 10px;
+    font-size: .68rem;
+    font-weight: 500;
+    letter-spacing: .3em;
+    color: #8B8378;
+    text-transform: uppercase;
+  }
+
+  .aura-login-body h2 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(1.9rem, 3vw, 2.4rem);
+    font-weight: 600;
+    line-height: 1.08;
+    margin: 0 0 6px;
+    color: #2B1B21;
+  }
+
+  .aura-login-body h2 em {
+    color: #A3194A;
+    font-style: italic;
+  }
+
+  .aura-login-sub {
+    font-size: .9rem;
+    color: #7B6A6F;
+    margin: 0 0 22px;
+    line-height: 1.5;
+  }
+
+  .aura-login-body form {
+    display: grid;
+    gap: 14px;
+  }
+
+  .aura-login-field {
+    display: grid;
+    gap: 6px;
+  }
+
+  .aura-login-field>span {
+    font-size: .78rem;
+    font-weight: 500;
+    color: #2B1B21;
+    letter-spacing: .02em;
+  }
+
+  .aura-login-field input,
+  .aura-login-field textarea {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1.5px solid #E8E1D3;
+    border-radius: 10px;
+    background: #fff;
+    font-family: inherit;
+    font-size: .94rem;
+    color: #2B1B21;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+
+  .aura-login-field input::placeholder,
+  .aura-login-field textarea::placeholder {
+    color: #B8AEA0;
+  }
+
+  .aura-login-field input:focus,
+  .aura-login-field textarea:focus {
+    border-color: #A3194A;
+    box-shadow: 0 0 0 4px rgba(163, 25, 74, .1);
+  }
+
+  .aura-login-submit {
+    width: 100%;
+    padding: 15px 20px;
+    border-radius: 999px;
+    border: 0;
+    background: linear-gradient(135deg, #A3194A, #6E0E33);
+    color: #fff;
+    font-family: inherit;
+    font-size: .86rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 12px 26px -12px rgba(163, 25, 74, .8);
+    transition: transform .25s, box-shadow .25s;
+    margin-top: 4px;
+  }
+
+  .aura-login-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px -12px rgba(163, 25, 74, .9);
+  }
+
+  .aura-login-msg {
+    min-height: 1.3em;
+    font-size: .85rem;
+    text-align: center;
+    margin: 4px 0 0;
+    color: #C0334F;
+  }
+
+  @media (max-width: 700px) {
     .aura-login-card {
-      position: relative;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      width: min(780px, 100%);
-      min-height: 440px;
-      overflow: hidden;
-      background: #FFF9F0;
-      color: #2B1B21;
-      border-radius: 18px;
-      box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .55);
-      transform: translateY(24px) scale(.97);
-      transition: transform .5s cubic-bezier(.2, .8, .2, 1);
-    }
-
-    .aura-login-overlay.show .aura-login-card {
-      transform: none;
-    }
-
-    .aura-login-x {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      z-index: 3;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      background: #fff;
-      color: #2B1B21;
-      border: 0;
-      cursor: pointer;
-      font-size: 1.15rem;
-      box-shadow: 0 4px 14px -6px rgba(0, 0, 0, .4);
-      transition: transform .3s, background .3s, color .3s;
-    }
-
-    .aura-login-x:hover {
-      transform: rotate(90deg);
-      background: #A3194A;
-      color: #fff;
+      grid-template-columns: 1fr;
+      min-height: 0;
+      max-height: 92vh;
+      overflow-y: auto;
     }
 
     .aura-login-img {
-      position: relative;
-      background: linear-gradient(160deg, #D3567E, #6E0E33);
-      min-height: 240px;
-    }
-
-    .aura-login-img img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center top;
+      min-height: 0;
+      height: 160px;
     }
 
     .aura-login-body {
-      padding: 44px 40px 36px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+      padding: 28px 22px 24px;
     }
 
-    .aura-login-eyebrow {
-      display: block;
-      margin-bottom: 10px;
-      font-size: .68rem;
-      font-weight: 500;
-      letter-spacing: .3em;
-      color: #8B8378;
-      text-transform: uppercase;
+    .acct .menu {
+      position: fixed;
+      top: 76px;
+      right: 12px;
+      width: min(270px, calc(100vw - 24px));
     }
+  }
 
-    .aura-login-body h2 {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: clamp(1.9rem, 3vw, 2.4rem);
-      font-weight: 600;
-      line-height: 1.08;
-      margin: 0 0 6px;
-      color: #2B1B21;
-    }
+  /* Explore link: hand cursor, no zoom */
+  .aura-cat-content .go {
+    cursor: pointer;
+  }
 
-    .aura-login-body h2 em {
-      color: #A3194A;
-      font-style: italic;
-    }
+  .aura-cat-content .go:hover {
+    transform: none;
+    scale: none;
+  }
 
-    .aura-login-sub {
-      font-size: .9rem;
-      color: #7B6A6F;
-      margin: 0 0 22px;
-      line-height: 1.5;
-    }
+  .aura-girls-cats .cat:hover .cat-img {
+    transform: none !important;
+    scale: none !important;
+  }
 
-    .aura-login-body form {
-      display: grid;
-      gap: 14px;
-    }
-
-    .aura-login-field {
-      display: grid;
-      gap: 6px;
-    }
-
-    .aura-login-field>span {
-      font-size: .78rem;
-      font-weight: 500;
-      color: #2B1B21;
-      letter-spacing: .02em;
-    }
-
-    .aura-login-field input,
-    .aura-login-field textarea {
-      width: 100%;
-      padding: 13px 15px;
-      border: 1.5px solid #E8E1D3;
-      border-radius: 10px;
-      background: #fff;
-      font-family: inherit;
-      font-size: .94rem;
-      color: #2B1B21;
-      outline: none;
-      transition: border-color .2s, box-shadow .2s;
-    }
-
-    .aura-login-field input::placeholder,
-    .aura-login-field textarea::placeholder {
-      color: #B8AEA0;
-    }
-
-    .aura-login-field input:focus,
-    .aura-login-field textarea:focus {
-      border-color: #A3194A;
-      box-shadow: 0 0 0 4px rgba(163, 25, 74, .1);
-    }
-
-    .aura-login-submit {
-      width: 100%;
-      padding: 15px 20px;
-      border-radius: 999px;
-      border: 0;
-      background: linear-gradient(135deg, #A3194A, #6E0E33);
-      color: #fff;
-      font-family: inherit;
-      font-size: .86rem;
-      font-weight: 600;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      cursor: pointer;
-      box-shadow: 0 12px 26px -12px rgba(163, 25, 74, .8);
-      transition: transform .25s, box-shadow .25s;
-      margin-top: 4px;
-    }
-
-    .aura-login-submit:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 16px 32px -12px rgba(163, 25, 74, .9);
-    }
-
-    .aura-login-msg {
-      min-height: 1.3em;
-      font-size: .85rem;
-      text-align: center;
-      margin: 4px 0 0;
-      color: #C0334F;
-    }
-
-    @media (max-width: 700px) {
-      .aura-login-card {
-        grid-template-columns: 1fr;
-        min-height: 0;
-        max-height: 92vh;
-        overflow-y: auto;
-      }
-
-      .aura-login-img {
-        min-height: 0;
-        height: 160px;
-      }
-
-      .aura-login-body {
-        padding: 28px 22px 24px;
-      }
-
-      .acct .menu {
-        position: fixed;
-        top: 76px;
-        right: 12px;
-        width: min(270px, calc(100vw - 24px));
-      }
-    }
-
-    /* Explore link: hand cursor, no zoom */
-    .aura-cat-content .go {
-      cursor: pointer;
-    }
-
-    .aura-cat-content .go:hover {
-      transform: none;
-      scale: none;
-    }
-
-    .aura-girls-cats .cat:hover .cat-img {
-      transform: none !important;
-      scale: none !important;
-    }
-
-    .aura-girls-cats .go {
-      cursor: pointer;
-    }
-  </style>
-  <!-- SEO:start -->
-  <meta name="description"
-    content="Shop AURA for women&#x27;s kurta sets, maxi dresses, sarees, night suits, jumpsuits, palazzos &amp; more. Premium fabrics, easy 7-day returns, delivery across India.">
-  <meta name="keywords"
-    content="AURA, AURA Vibez, aura-vibez, women&#x27;s fashion online, kurta sets for women, maxi dresses online, party wear dresses, office wear for women, college wear dresses, night suits for women, jumpsuits for women, palazzo pants, leggings, shawls, sarees online, crop tops, anarkali dress, ethnic wear, western wear, trendy dresses online India, buy dresses online, premium lace and silk, made-to-order fit">
-  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-  <meta name="author" content="AURA">
-  <meta name="theme-color" content="#a34d68">
-  <link rel="canonical" href="https://www.aura-vibez.com/">
-  <link rel="apple-touch-icon" href="../assets/favicon.png">
-  <meta property="og:site_name" content="AURA">
-  <meta property="og:locale" content="en_IN">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="AURA — Women&#x27;s Kurta Sets, Dresses &amp; Sarees Online in India">
-  <meta property="og:description"
-    content="Shop AURA for women&#x27;s kurta sets, maxi dresses, sarees, night suits, jumpsuits, palazzos &amp; more. Premium fabrics, easy 7-day returns, delivery across India.">
-  <meta property="og:url" content="https://www.aura-vibez.com/">
-  <meta property="og:image" content="https://www.aura-vibez.com/assets/logo.png">
-  <meta property="og:image:alt" content="AURA logo">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="AURA — Women&#x27;s Kurta Sets, Dresses &amp; Sarees Online in India">
-  <meta name="twitter:description"
-    content="Shop AURA for women&#x27;s kurta sets, maxi dresses, sarees, night suits, jumpsuits, palazzos &amp; more. Premium fabrics, easy 7-day returns, delivery across India.">
-  <meta name="twitter:image" content="https://www.aura-vibez.com/assets/logo.png">
-  <script
-    type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Organization","OnlineStore"],"@id":"https://www.aura-vibez.com/#organization","name":"AURA","alternateName":["AURA Vibez","Aura Clothing"],"url":"https://www.aura-vibez.com/","logo":{"@type":"ImageObject","url":"https://www.aura-vibez.com/assets/logo.png"},"image":"https://www.aura-vibez.com/assets/logo.png","email":"auraclothing.vnr@gmail.com","description":"AURA is an online women's fashion store in India offering kurta sets, maxi dresses, sarees, night suits, jumpsuits, palazzos and more in premium fabrics.","areaServed":{"@type":"Country","name":"India"},"currenciesAccepted":"INR","contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"auraclothing.vnr@gmail.com","areaServed":"IN","availableLanguage":["English","Tamil","Hindi"]}},{"@type":"WebSite","@id":"https://www.aura-vibez.com/#website","url":"https://www.aura-vibez.com/","name":"AURA","inLanguage":"en-IN","publisher":{"@id":"https://www.aura-vibez.com/#organization"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://www.aura-vibez.com/user/shop.html?q={search_term_string}"},"query-input":"required name=search_term_string"}}]}</script>
-  <script
-    type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How long does delivery take?","acceptedAnswer":{"@type":"Answer","text":"Orders are processed and dispatched within 24–48 working hours. After dispatch, delivery usually takes 3–7 working days depending on your location."}},{"@type":"Question","name":"Is shipping free?","acceptedAnswer":{"@type":"Answer","text":"Yes, shipping is free across India on orders over ₹999."}},{"@type":"Question","name":"What is your return and exchange policy?","acceptedAnswer":{"@type":"Answer","text":"We offer easy 7-day returns and exchanges on unworn items with original tags intact. Custom-stitched or altered items are non-returnable. You can raise a return from My Orders."}},{"@type":"Question","name":"How can I track my order?","acceptedAnswer":{"@type":"Answer","text":"Go to Track Order and enter your order details. You can also see all your orders under Order History after logging in."}},{"@type":"Question","name":"Which payment methods do you accept?","acceptedAnswer":{"@type":"Answer","text":"We accept UPI, debit/credit cards, net banking, wallets and Cash on Delivery."}},{"@type":"Question","name":"How do I choose the right size?","acceptedAnswer":{"@type":"Answer","text":"Check our Size Guide for chest, waist and hip measurements. If you are between two sizes, we suggest choosing the larger one."}},{"@type":"Question","name":"Do you offer gift boxes?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can add the AURA Gift Box for ₹399 on the product page before adding to bag."}},{"@type":"Question","name":"How do I contact customer support?","acceptedAnswer":{"@type":"Answer","text":"Visit our Contact page or message us on Instagram. We reply Mon–Sat, 10 AM – 7 PM."}}]}</script>
-  <!-- SEO:end -->
-</head>
+  .aura-girls-cats .go {
+    cursor: pointer;
+  }
+</style>
 
 <body class="home">
 
