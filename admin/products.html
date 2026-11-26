@@ -526,7 +526,7 @@
         <div class="prod-filters">
           <div class="prod-search">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="search" id="fSearch" placeholder="Search by product name…" aria-label="Search products">
+            <input type="search" id="fSearch" placeholder="Search name, color, category… (e.g. white top)" aria-label="Search products">
           </div>
           <select id="fCat" aria-label="Filter by category">
             <option value>All categories</option>
@@ -828,6 +828,21 @@
 
     // a product's categories (new `categories` array, falls back to the old single `category`)
     const catsOf = p => (Array.isArray(p?.categories) && p.categories.length) ? p.categories : (p?.category ? [p.category] : []);
+
+    /* ---------- SEARCH TAGS ----------
+       name + categories + colors + seo keywords -> lowercase words.
+       User-side search uses this so "white top" / "black kurta" finds the product
+       even when the colour is not in the product name. */
+    function buildSearchTags(name, categories, colors, keywords) {
+      const words = new Set();
+      const add = t => String(t || "").toLowerCase()
+        .split(/[\s,\/&-]+/).filter(w => w.length > 1).forEach(w => words.add(w));
+      add(name);
+      categories.forEach(c => { add(c); add(catLabel(c)); });
+      colors.filter(c => c !== "Default").forEach(add);
+      add(keywords);
+      return [...words];
+    }
 
     let products = [], editId = null, pickedColors = new Set(), tT;
     let pickedRelated = new Set();
@@ -1192,10 +1207,23 @@
       return `<div class="cs-row"><i style="background:${esc((p.colorHex || {})[c] || "#ccc")}"></i>${esc(c)}: <b>${n == null ? "—" : n}</b></div>`;
     }).join("");
 
+    // "white top" -> every word must match name / category / color / tags
+    const matchesSearch = (p, q) => {
+      if (!q) return true;
+      const hay = [
+        p.name,
+        ...catsOf(p), ...catsOf(p).map(catLabel),
+        ...(p.colors || []),
+        ...(p.searchTags || []),
+        p.seoKeywords
+      ].join(" ").toLowerCase();
+      return q.split(/\s+/).filter(Boolean).every(w => hay.includes(w));
+    };
+
     function render() {
       const q = $("fSearch").value.trim().toLowerCase(), cat = $("fCat").value, st = $("fStatus").value;
       const list = products.filter(p =>
-        (!q || (p.name || "").toLowerCase().includes(q)) &&
+        matchesSearch(p, q) &&
         (!cat || catsOf(p).includes(cat)) &&
         (!st || (p.status || "active") === st)
       );
@@ -1442,6 +1470,7 @@
           thumb: first.thumbs.front || first.thumbs.back || "",
           colorThumbs,
           colors: colorsArr,
+          searchTags: buildSearchTags(name, categories, colorsArr, $("seoKeywords").value),   // for "white top" / "black kurta" search
           colorHex,
           variants,                          // per-color price / mrp / sizes / size prices / size stock / images
           colorImages,                       // kept for the rest of the site

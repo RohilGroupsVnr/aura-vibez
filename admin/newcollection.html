@@ -13,6 +13,17 @@
 <!-- SEO:start -->
 <meta name="robots" content="noindex,nofollow,noarchive">
 <!-- SEO:end -->
+  <style>
+    .nc-cats { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 4px; }
+    .nc-cat { font-size: 10px; padding: 2px 8px; border-radius: 20px; background: #f6ecf0; color: #a3194a; text-transform: capitalize; }
+    .nc-colors { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-bottom: 8px; min-height: 14px; }
+    .nc-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.25); display: inline-block; }
+    .nc-colors small { font-size: 10px; color: #8b8378; }
+    .nc-draft { position: absolute; left: 8px; top: 8px; background: #555; color: #fff; font-size: 10px; padding: 2px 8px; border-radius: 4px; }
+    .nc-media { position: relative; }
+    .nc-notice { background: #fff8e6; border: 1px dashed #e8b923; color: #7a5b00; padding: 10px 14px; border-radius: 8px; font-size: 12px; margin-bottom: 14px; display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .nc-notice.show { display: flex; }
+  </style>
 </head>
 <body>
 <div class="admin-layout">
@@ -33,6 +44,12 @@
       <div class="prod-stat amber"><span>Not added</span><b id="sOut">0</b></div>
     </div>
 
+    <!-- shows only when some products have no search tags yet -->
+    <div class="nc-notice" id="tagNotice">
+      <span><i class="fa-solid fa-magnifying-glass"></i> <b id="tagMissing">0</b> product(s) don't have search tags yet — "white top", "black kurta" search-la varathu.</span>
+      <button type="button" class="btn-admin primary" id="tagBtn">Update search tags</button>
+    </div>
+
     <div class="admin-card">
       <div class="prod-filters" style="justify-content:space-between;align-items:center">
         <div class="nc-tabs" id="tabs">
@@ -42,7 +59,7 @@
         </div>
         <div class="prod-search" style="flex:0 1 300px">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="search" id="fSearch" placeholder="Search products…" aria-label="Search products">
+          <input type="search" id="fSearch" placeholder="Search name, color, category… (e.g. white top)" aria-label="Search products">
         </div>
       </div>
 
@@ -64,6 +81,32 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const BADGES = ["New Arrival", "Trending", "Bestseller"];
+
+  // same list as products.html (id -> label)
+  const CATS = [
+    ["kurta-sets", "Kurta Sets"], ["office-wear", "Office Wear"], ["college-wear", "College Wear"],
+    ["maxi-dresses", "Maxi Dresses"], ["casual-dresses", "Casual Dresses"], ["floral-dresses", "Floral Dresses"], ["tops", "Tops"],
+    ["t-shirt", "T-shirts"], ["crop-tops", "Crop Tops"], ["leggings", "Leggings"], ["palazzo", "Palazzo"],
+    ["jeans", "Jeans & Denim"], ["skirts", "Skirts"], ["night-suits", "Night Suits"], ["jump-suit", "Jump Suit"], ["shawls", "Shawls"]
+  ];
+  const catLabel = v => (CATS.find(c => c[0] === v) || [v, String(v || "").replace(/-/g, " ")])[1];
+  // new `categories` array, falls back to the old single `category`
+  const catsOf = p => (Array.isArray(p?.categories) && p.categories.length) ? p.categories : (p?.category ? [p.category] : []);
+  const colorsOf = p => (p.colors || []).filter(c => c !== "Default");
+
+  // search words for a product: name + categories + colors + seo keywords
+  function buildSearchTags(name, categories, colors, keywords) {
+    const words = new Set();
+    const add = t => String(t || "").toLowerCase()
+      .split(/[\s,\/&-]+/).filter(w => w.length > 1).forEach(w => words.add(w));
+    add(name);
+    categories.forEach(c => { add(c); add(catLabel(c)); });
+    colors.filter(c => c !== "Default").forEach(add);
+    add(keywords);
+    return [...words];
+  }
+  const tagsOf = p => buildSearchTags(p.name, catsOf(p), p.colors || [], p.seoKeywords);
+
   let products = [], tab = "all", tT;
 
   function toast(msg, kind = "ok") {
@@ -81,24 +124,50 @@
     render();
   }
 
-  const img = p => p.image || p.image1 || p.images?.[0] || "";
+  const img = p => p.thumb || p.image || p.image1 || p.images?.[0] || "";
+
+  // "white top" -> every word must match name / category / color / tags
+  const matches = (p, q) => {
+    if (!q) return true;
+    const hay = [
+      p.name,
+      ...catsOf(p), ...catsOf(p).map(catLabel),
+      ...(p.colors || []),
+      ...(p.searchTags || []),
+      p.seoKeywords
+    ].join(" ").toLowerCase();
+    return q.split(/\s+/).filter(Boolean).every(w => hay.includes(w));
+  };
 
   function render() {
     const q = $("fSearch").value.trim().toLowerCase();
     const inCount = products.filter(p => p.isNew).length;
     $("sAll").textContent = products.length; $("sIn").textContent = inCount; $("sOut").textContent = products.length - inCount;
 
-    const list = products.filter(p => (tab === "all" || (tab === "in" ? p.isNew : !p.isNew)) && (!q || (p.name || "").toLowerCase().includes(q)));
+    const missing = products.filter(p => !Array.isArray(p.searchTags) || !p.searchTags.length).length;
+    $("tagMissing").textContent = missing;
+    $("tagNotice").classList.toggle("show", missing > 0);
+
+    const list = products.filter(p => (tab === "all" || (tab === "in" ? p.isNew : !p.isNew)) && matches(p, q));
     $("empty").hidden = list.length > 0; $("grid").hidden = list.length === 0;
-    $("grid").innerHTML = list.map(p => `
+    $("grid").innerHTML = list.map(p => {
+      const cats = catsOf(p), cols = colorsOf(p), hex = p.colorHex || {};
+      return `
       <article class="nc-card ${p.isNew ? "in" : ""}" data-id="${p.id}">
         <div class="nc-media">
           <img src="${esc(img(p))}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.opacity=.2">
           ${p.isNew ? `<span class="nc-flag">${esc(p.badge || "New Arrival")}</span>` : ""}
+          ${(p.status || "active") === "draft" ? `<span class="nc-draft">Draft (hidden)</span>` : ""}
         </div>
         <div class="nc-body">
           <h3 class="nc-name">${esc(p.name || "Untitled")}</h3>
-          <div class="nc-sub"><span>${esc((p.category || "").replace(/-/g, " "))}</span><b>₹${Number(p.price ?? 0).toLocaleString("en-IN")}</b></div>
+          <div class="nc-sub"><span>${esc(cats.length ? catLabel(cats[0]) : "")}</span><b>₹${Number(p.price ?? 0).toLocaleString("en-IN")}</b></div>
+          <div class="nc-cats">${cats.map(c => `<span class="nc-cat">${esc(catLabel(c))}</span>`).join("")}</div>
+          <div class="nc-colors">
+            ${cols.length
+              ? cols.map(c => `<i class="nc-dot" title="${esc(c)}" style="background:${esc(hex[c] || "#ccc")}"></i>`).join("") + `<small>${esc(cols.join(", "))}</small>`
+              : ""}
+          </div>
           <select data-badge aria-label="Badge for ${esc(p.name)}" ${p.isNew ? "" : "disabled"}>
             ${BADGES.map(b => `<option ${((p.badge || "New Arrival") === b) ? "selected" : ""}>${b}</option>`).join("")}
           </select>
@@ -107,7 +176,8 @@
             <label class="switch" aria-label="Add ${esc(p.name)} to new collection"><input type="checkbox" data-toggle ${p.isNew ? "checked" : ""}><span></span></label>
           </div>
         </div>
-      </article>`).join("");
+      </article>`;
+    }).join("");
   }
 
   async function save(id, patch, okMsg) {
@@ -129,6 +199,24 @@
       save(id, { isNew: on, badge: on ? (p.badge || "New Arrival") : (p.badge || "") }, on ? "Added to new collection" : "Removed from new collection");
     }
     if (e.target.matches("[data-badge]")) save(id, { badge: e.target.value }, "Badge updated");
+  });
+
+  // one-click: add searchTags to products that don't have them (old products)
+  $("tagBtn").addEventListener("click", async () => {
+    const todo = products.filter(p => !Array.isArray(p.searchTags) || !p.searchTags.length);
+    if (!todo.length) return;
+    const btn = $("tagBtn"); btn.disabled = true; btn.textContent = "Updating…";
+    let ok = 0;
+    for (const p of todo) {
+      try {
+        const searchTags = tagsOf(p);
+        await updateDoc(doc(db, "products", p.id), { searchTags });
+        p.searchTags = searchTags; ok++;
+      } catch (err) { console.error(p.id, err); }
+    }
+    btn.disabled = false; btn.textContent = "Update search tags";
+    render();
+    toast(ok === todo.length ? `${ok} products updated` : `${ok}/${todo.length} updated — some failed`, ok === todo.length ? "ok" : "err");
   });
 
   $("tabs").addEventListener("click", e => {

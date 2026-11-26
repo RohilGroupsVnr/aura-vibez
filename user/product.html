@@ -1478,14 +1478,24 @@
     }
 
     .pd-card-media {
+      position: relative;
       aspect-ratio: 3/4;
-      background: #f3e6ea;
+      background: linear-gradient(100deg, #f4e4ea 30%, #fcf3f6 50%, #f4e4ea 70%);
+      background-size: 200% 100%;
+      animation: pdShimmer 1.3s linear infinite;
       border-radius: 10px;
       overflow: hidden;
       margin-bottom: 12px;
     }
 
+    .pd-card-media.ok {
+      animation: none;
+      background: #f3e6ea;
+    }
+
     .pd-card-media img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -1495,6 +1505,20 @@
 
     .pd-card:hover .pd-card-media img {
       transform: scale(1.05);
+    }
+
+    /* smooth image load: full-ah load aana appuram dhaan fade-in */
+    .fx {
+      opacity: 0;
+      transition: opacity .35s ease;
+    }
+
+    .fx.ld {
+      opacity: 1;
+    }
+
+    .pd-card-media img.fx {
+      transition: opacity .35s ease, transform .7s;
     }
 
     .pd-card h4 {
@@ -2628,7 +2652,9 @@
       var IMG_LABELS = ["Front", "Back", "Side", "Quality"];
 
       function $(id) { return document.getElementById(id); }
-      function thumb(u, w) { if (!u || String(u).indexOf("firebasestorage.googleapis.com") < 0) return u; return "https://wsrv.nl/?url=" + encodeURIComponent(u) + "&w=" + w + "&output=webp&q=85"; }
+      /* FAST LOAD: images are already shrunk (1000px WebP + 320px thumbnail) when uploaded from admin,
+         so they load straight from Firebase Storage. The old wsrv.nl proxy added a slow extra hop. */
+      function thumb(u) { return u; }
 
       function fmt(n) { return "₹ " + Number(n).toLocaleString("en-IN"); }
       function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -2638,6 +2664,15 @@
       var selectedSize = null;
       var selectedColor = null;
       var currentVideoUrl = "";
+
+      /* image fail aanaa next URL try pannum (cards + gallery) */
+      window.auraImgErr = function (img) {
+        var a; try { a = JSON.parse(img.dataset.alt || "[]"); } catch (e) { a = []; }
+        var n = a.shift();
+        img.dataset.alt = JSON.stringify(a);
+        if (n) { img.src = n; }
+        else { img.onerror = null; img.classList.add("ld"); if (img.parentNode) img.parentNode.classList.add("ok"); }
+      };
 
       function withTimeout(p, ms) {
         return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, ms); })]);
@@ -3160,9 +3195,11 @@
 
         var s = $("pdSlider");
         s.innerHTML = list.map(function (it, i) {
-          var attr = i === 0 ? 'fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"';
-          return '<div class="pd-slide"><img src="' + esc(thumb(it.src, 1200)) + '" alt="' + esc((p.name || "") + " - " + it.label) + '" draggable="false" ' + attr +
-            ' onload="this.parentNode.classList.add(\'ok\')" onerror="this.parentNode.classList.add(\'ok\');this.style.opacity=.3"></div>';
+          var attr = i === 0 ? 'fetchpriority="high"' : 'fetchpriority="auto"';   /* lazy remove: ellaa slide-um load aagum */
+          var alt = (it.thumb && it.thumb !== it.src) ? [it.thumb] : [];
+          return '<div class="pd-slide"><img class="fx" src="' + esc(thumb(it.src, 1200)) + '" data-alt="' + esc(JSON.stringify(alt)) +
+            '" alt="' + esc((p.name || "") + " - " + it.label) + '" draggable="false" decoding="async" ' + attr +
+            ' onload="this.classList.add(\'ld\');this.parentNode.classList.add(\'ok\')" onerror="auraImgErr(this)"></div>';
         }).join("");
 
         // color maathumbodhu first image-ku instant-a pogum
@@ -3171,8 +3208,8 @@
         s.style.scrollBehavior = "";
 
         $("pdThumbRow").innerHTML = list.map(function (it) {
-          return '<div class="thumb-item"><img src="' + esc(it.thumb || it.src) + '" alt="' + esc(it.label) +
-            '" width="76" height="98" decoding="async" onerror="this.style.opacity=.3"><span class="thumb-label">' + esc(it.label) + '</span></div>';
+          return '<div class="thumb-item"><img src="' + esc(it.thumb || it.src) + '" data-f="' + esc(it.src) + '" alt="' + esc(it.label) +
+            '" width="76" height="98" decoding="async" onerror="if(this.dataset.f&&this.src!==this.dataset.f){this.src=this.dataset.f}else{this.style.opacity=.3}"><span class="thumb-label">' + esc(it.label) + '</span></div>';
         }).join("");
 
         $("pdDots").innerHTML = list.map(function () { return "<i></i>"; }).join("");
@@ -3181,30 +3218,41 @@
         warmImages(p, color);
       }
 
-      /* once the main photo is on screen, quietly download the other skin-tone / colour photos,
-         so clicking a tone or colour shows the picture instantly */
+      /* main gallery images vandha appuram, matha tone / colour photos-a onnu onna download pannum,
+         so click pannumbodhu picture instant-a theriyum */
       var warmSeen = {};
       function warmImages(p, color) {
         var urls = [];
         try {
           var t = p.toneImages && p.toneImages[color];
-          if (t) Object.keys(t).forEach(function (tn) {
-            IMG_KEYS.forEach(function (k) { if (t[tn] && t[tn][k]) urls.push(thumb(t[tn][k], 1200)); });
-          });
+          /* tone-ku front mattum munnadiye; matha photos hover/click pannumbodhu varum */
+          if (t) Object.keys(t).forEach(function (tn) { if (t[tn] && t[tn].front) urls.push(thumb(t[tn].front, 1200)); });
           (p.colors || []).forEach(function (c) { var l = colorImageList(p, c); if (l[0]) urls.push(thumb(l[0].src, 1200)); });
         } catch (e) { }
-        var done = false;
+
+        var started = false;
         function run() {
-          if (done) return; done = true;
-          urls.forEach(function (u, i) {
-            if (!u || warmSeen[u] || u.indexOf("partywear.webp") > -1) return;
+          if (started) return; started = true;
+          var q = urls.filter(function (u) { return u && !warmSeen[u] && u.indexOf("partywear.webp") < 0; });
+          (function next() {                       /* onnu onna, parallel illa */
+            var u = q.shift(); if (!u) return;
             warmSeen[u] = 1;
-            setTimeout(function () { var im = new Image(); im.decoding = "async"; im.src = u; }, i * 200);
-          });
+            var im = new Image(); im.decoding = "async";
+            im.onload = im.onerror = function () { setTimeout(next, 150); };
+            im.src = u;
+          })();
         }
-        var first = $("pdSlider").querySelector("img");
-        if (first && !first.complete) { first.addEventListener("load", run, { once: true }); first.addEventListener("error", run, { once: true }); setTimeout(run, 6000); }
-        else setTimeout(run, 3000);
+
+        /* main gallery image ellam vandha appuram dhaan start */
+        var pending = Array.prototype.filter.call($("pdSlider").querySelectorAll("img"), function (i) { return !i.complete; });
+        var left = pending.length;
+        if (!left) { setTimeout(run, 500); return; }
+        pending.forEach(function (i) {
+          function done() { if (--left <= 0) setTimeout(run, 300); }
+          i.addEventListener("load", done, { once: true });
+          i.addEventListener("error", done, { once: true });
+        });
+        setTimeout(run, 8000);
       }
 
       function initGallery() {
@@ -3305,6 +3353,22 @@
         updateStockUI();
       }
 
+      /* card-ku small image first; illana adutha fallback-ku pogum */
+      function cardSrcs(p) {
+        var out = [], c = (p.colors && p.colors[0]) || null;
+        /* sharp full-size image FIRST (cards are ~300px wide = 600px on retina; 320px thumbs look blurry).
+           thumbs only as fallback if the full image fails */
+        var ci = c && p.colorImages && p.colorImages[c];
+        if (ci && ci.front) out.push(ci.front);
+        (p.images || []).forEach(function (u) { out.push(u); });
+        if (p.image) out.push(p.image);
+        var th = c && ((p.variants && p.variants[c] && p.variants[c].thumbs) || (p.colorThumbs && p.colorThumbs[c]));
+        if (th && th.front) out.push(th.front);
+        if (p.thumb) out.push(p.thumb);
+        out.push(IMG_PLACEHOLDER);
+        return out.filter(function (u, i) { return u && out.indexOf(u) === i; });
+      }
+
       function renderAlso() {
         if (!product) return;
         var others = products.filter(function (x) { return x.id !== product.id; });
@@ -3324,10 +3388,12 @@
         }
 
         $("pdAlsoGrid").innerHTML = picks.map(function (p) {
-          var img = (p.images && p.images[0]) || p.image || p.thumb || IMG_PLACEHOLDER;
+          var s = cardSrcs(p);
           var price = p.price || 0, mrp = p.mrp || price;
           return '<a class="pd-card" href="product.html?id=' + encodeURIComponent(p.id) + '">' +
-            '<div class="pd-card-media"><img src="' + esc(thumb(img, 800)) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.style.opacity=.3"></div>' +
+            '<div class="pd-card-media"><img class="fx" src="' + esc(s[0]) + '" data-alt="' + esc(JSON.stringify(s.slice(1))) + '" alt="' + esc(p.name) + '"' +
+            ' width="300" height="400" decoding="async" fetchpriority="low"' +
+            ' onload="this.classList.add(\'ld\');this.parentNode.classList.add(\'ok\')" onerror="auraImgErr(this)"></div>' +
             '<h4>' + esc(p.name || "Untitled") + '</h4>' +
             '<p>' + fmt(price) + (mrp > price ? ' <s>' + fmt(mrp) + '</s>' : '') + '</p>' +
             '</a>';
