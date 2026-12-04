@@ -58,12 +58,38 @@
       display: block;
     }
 
-    .highlights-grid input {
+    .highlights-grid input,
+    .highlights-grid select {
       width: 100%;
       padding: 8px;
       border: 1px solid #e8e1d3;
       border-radius: 6px;
       font-size: 13px;
+      background: #fff;
+    }
+
+    .highlights-grid input:disabled {
+      background: #f3ece6;
+      cursor: not-allowed;
+    }
+
+    /* ADDITIONAL DETAILS (set type first) */
+    .set-field {
+      grid-column: 1 / -1;
+    }
+
+    .set-field select {
+      font-weight: 600;
+      color: #a3194a;
+      padding: 10px 8px;
+    }
+
+    .set-field small {
+      display: block;
+      margin-top: 6px;
+      font-size: 11px;
+      color: #8b8378;
+      line-height: 1.5;
     }
 
     .color-add-box {
@@ -739,6 +765,56 @@
             style="width:100%; padding:8px; border:1px solid #e8e1d3; border-radius:6px;">
         </div>
 
+        <!-- ADDITIONAL DETAILS: Set Type first + 4 important details -->
+        <div class="prod-field full">
+          <label>Additional Details (Set Type &amp; important highlights)</label>
+          <div class="highlights-grid">
+            <div class="set-field">
+              <label>Set Type (what customer gets)</label>
+              <select id="hlSetType">
+         <option value="">-- Select set type --</option>
+<option value="1pc">One Piece (Jumpsuit / Dress / Full Length)</option>
+<option value="top">Top Only (single piece)</option>
+<option value="2pc">2 Piece Set (Top + Bottomwear)</option>
+<option value="3pc">3 Piece Set (Top + Bottomwear + Dupatta)</option>
+              </select>
+              <small id="setHint">Customer-ku product page-la first highlight-ah "Set Type" kaattum.</small>
+            </div>
+            <div>
+              <label>Bottomwear Fabric</label>
+              <input type="text" id="hlBottomFabric" list="dlBottom" placeholder="e.g. Rayon / Cotton">
+              <datalist id="dlBottom">
+                <option value="Rayon"><option value="Cotton"><option value="Viscose">
+                <option value="Silk Blend"><option value="Georgette"><option value="Crepe">
+              </datalist>
+            </div>
+            <div>
+              <label>Dupatta</label>
+              <input type="text" id="hlDupatta" list="dlDupatta" placeholder="e.g. Chiffon / Cotton">
+              <datalist id="dlDupatta">
+                <option value="Chiffon"><option value="Cotton"><option value="Georgette">
+                <option value="Net"><option value="Organza"><option value="Silk Blend">
+              </datalist>
+            </div>
+            <div>
+              <label>Pattern</label>
+              <input type="text" id="hlPattern" list="dlPattern" placeholder="e.g. Solid / Printed">
+              <datalist id="dlPattern">
+                <option value="Solid"><option value="Printed"><option value="Floral Print">
+                <option value="Embroidered"><option value="Striped"><option value="Checked">
+              </datalist>
+            </div>
+            <div>
+              <label>Occasion</label>
+              <input type="text" id="hlOccasion" list="dlOccasion" placeholder="e.g. Festive / Casual">
+              <datalist id="dlOccasion">
+                <option value="Festive"><option value="Casual"><option value="Party">
+                <option value="Office"><option value="Wedding"><option value="Daily Wear">
+              </datalist>
+            </div>
+          </div>
+        </div>
+
         <div class="prod-field full">
           <label>Key Highlights (Dress Details)</label>
           <div class="highlights-grid">
@@ -826,6 +902,12 @@
     const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const catLabel = v => (CATS.find(c => c[0] === v) || [v, v])[1];
 
+const SET_TYPES = {
+  "1pc": { label: "One Piece", pieces: 1, includes: "Single piece (Jumpsuit / Dress)" },
+  top: { label: "Top Only", pieces: 1, includes: "Top only (single piece)" },
+  "2pc": { label: "2 Piece Set", pieces: 2, includes: "Top + Bottomwear" },
+  "3pc": { label: "3 Piece Set", pieces: 3, includes: "Top + Bottomwear + Dupatta" }
+};
     // a product's categories (new `categories` array, falls back to the old single `category`)
     const catsOf = p => (Array.isArray(p?.categories) && p.categories.length) ? p.categories : (p?.category ? [p.category] : []);
 
@@ -880,6 +962,31 @@
       $("fCat").insertAdjacentHTML("beforeend", `<option value="${v}">${l}</option>`);
     });
 
+    /* ---------- SET TYPE (Additional Details) ---------- */
+    // top = bottomwear + dupatta illa; 2pc = dupatta illa; 3pc = ellam undu
+    function applySetType(fromUser) {
+      const t = $("hlSetType").value;
+      const noBottom = t === "top" || t === "1pc";
+const noDupatta = t === "top" || t === "1pc" || t === "2pc";
+      const b = $("hlBottomFabric"), d = $("hlDupatta");
+
+      b.disabled = noBottom;
+      d.disabled = noDupatta;
+      if (noBottom) b.value = "";
+      if (noDupatta) d.value = "";
+      if (fromUser) {
+        b.placeholder = noBottom ? "Not applicable" : "e.g. Rayon / Cotton";
+        d.placeholder = noDupatta ? "Not applicable" : "e.g. Chiffon / Cotton";
+      } else {
+        b.placeholder = noBottom ? "Not applicable" : "e.g. Rayon / Cotton";
+        d.placeholder = noDupatta ? "Not applicable" : "e.g. Chiffon / Cotton";
+      }
+      $("setHint").textContent = SET_TYPES[t]
+        ? `Customer-ku kaattum: ${SET_TYPES[t].label} · ${SET_TYPES[t].includes}`
+        : 'Customer-ku product page-la first highlight-ah "Set Type" kaattum.';
+    }
+    $("hlSetType").addEventListener("change", () => applySetType(true));
+
     /* ---------- MULTI CATEGORY CHIPS ---------- */
     function drawCatChips() {
       $("catChips").innerHTML = CATS.map(([v, l]) =>
@@ -887,11 +994,19 @@
       ).join("");
     }
 
-    $("catChips").addEventListener("click", e => {
-      const b = e.target.closest("[data-cat]"); if (!b) return;
-      pickedCats.has(b.dataset.cat) ? pickedCats.delete(b.dataset.cat) : pickedCats.add(b.dataset.cat);
-      drawCatChips();
-    });
+  const ONE_PIECE_CATS = ["jump-suit", "maxi-dresses", "casual-dresses", "floral-dresses"];
+
+$("catChips").addEventListener("click", e => {
+  const b = e.target.closest("[data-cat]"); if (!b) return;
+  pickedCats.has(b.dataset.cat) ? pickedCats.delete(b.dataset.cat) : pickedCats.add(b.dataset.cat);
+  drawCatChips();
+
+  // Set Type innum select pannala-na, one-piece category-ku auto "One Piece"
+  if (!$("hlSetType").value && ONE_PIECE_CATS.some(c => pickedCats.has(c))) {
+    $("hlSetType").value = "1pc";
+    applySetType(true);
+  }
+});
 
     /* ---------- RELATED PRODUCTS ---------- */
     function updateRelatedGrid() {
@@ -1239,9 +1354,15 @@
         const img = p.thumb || p.image || (Array.isArray(p.images) ? p.images[0] : "") || "";
         const nColors = (p.colors || []).length;
         const catPills = catsOf(p).map(c => `<span class="cat-pill">${esc(catLabel(c))}</span>`).join(" ");
+        const metaParts = [
+          p.setLabel || "",
+          p.badge || "",
+          p.isNew ? "In new collection" : "",
+          nColors ? nColors + " color" + (nColors > 1 ? "s" : "") : ""
+        ].filter(Boolean).map(esc).join(" · ");
         return `<tr>
         <td class="prod-thumb-cell"><img src="${esc(img)}" alt="" loading="lazy" decoding="async" onerror="this.style.opacity=.2"></td>
-        <td><div class="prod-name">${esc(p.name || "Untitled")}</div><div class="prod-meta">${p.badge ? esc(p.badge) : ""}${p.isNew ? (p.badge ? " · " : "") + "In new collection" : ""}${nColors ? ((p.badge || p.isNew) ? " · " : "") + nColors + " color" + (nColors > 1 ? "s" : "") : ""}</div></td>
+        <td><div class="prod-name">${esc(p.name || "Untitled")}</div><div class="prod-meta">${metaParts}</div></td>
         <td>${catPills}</td>
         <td><div class="prod-price">₹${Number(price).toLocaleString("en-IN")}</div>${off ? `<div class="prod-mrp">₹${Number(mrp).toLocaleString("en-IN")}<b>${off}% off</b></div>` : ""}</td>
         <td><span class="stock-num">${p.stock ?? 0}</span>${stockBadge(p.stock ?? 0)}${colorStockHtml(p)}</td>
@@ -1273,6 +1394,14 @@
 
       $("hlFit").value = p?.fit || ""; $("hlFabric").value = p?.fabric || ""; $("hlNeck").value = p?.neck || "";
       $("hlSleeve").value = p?.sleeveStyling || ""; $("hlSleeveLen").value = p?.sleeveLength || ""; $("hlTech").value = p?.technique || "";
+
+      // Additional details (set type first)
+      $("hlSetType").value = p?.setType || "";
+      $("hlBottomFabric").value = p?.bottomFabric || "";
+      $("hlDupatta").value = p?.dupatta || "";
+      $("hlPattern").value = p?.pattern || "";
+      $("hlOccasion").value = p?.occasion || "";
+      applySetType(false);
 
       pickedCats = new Set(catsOf(p));
 
@@ -1320,7 +1449,9 @@
     /* ---------- NEVER LOSE WHAT YOU TYPED ---------- */
     const DRAFT_KEY = "aura_admin_product_draft";
     const DRAFT_FIELDS = ["fName", "fState", "fPrice", "fMrp", "fStock", "fBadge", "fVideo", "fDesc",
-      "hlFit", "hlFabric", "hlNeck", "hlSleeve", "hlSleeveLen", "hlTech", "seoTitle", "seoDesc", "seoKeywords"];
+      "hlFit", "hlFabric", "hlNeck", "hlSleeve", "hlSleeveLen", "hlTech",
+      "hlSetType", "hlBottomFabric", "hlDupatta", "hlPattern", "hlOccasion",
+      "seoTitle", "seoDesc", "seoKeywords"];
     const isOpen = () => $("modal").classList.contains("open");
     let draftT;
 
@@ -1345,6 +1476,7 @@
       editId = d.editId || null;
       $("mTitle").textContent = editId ? "Edit product" : "Add product";
       DRAFT_FIELDS.forEach(i => { $(i).value = d.f?.[i] ?? ""; });
+      applySetType(false);
       $("fNew").checked = !!d.isNew;
       // old drafts stored a single category in f.fCategory
       pickedCats = new Set(d.cats || (d.f?.fCategory ? [d.f.fCategory] : []));
@@ -1464,6 +1596,12 @@
         const f0 = first.images;
         const mainImageUrl = f0.front || f0.back || f0.side || f0.quality || "../images/partywear.webp";
 
+        // Additional details: Set Type first. Top Only / 2 Piece-na bottom/dupatta save aagaadhu
+        const setKey = $("hlSetType").value;
+        const setInfo = SET_TYPES[setKey] || null;
+    const noBottom = setKey === "top" || setKey === "1pc";
+const noDupatta = setKey === "top" || setKey === "1pc" || setKey === "2pc";
+
         const data = {
           name, category, categories, price, mrp, stock: totalStock, colorStock, status: $("fState").value, badge: $("fBadge").value || "",
           image: mainImageUrl,
@@ -1487,7 +1625,17 @@
           seoKeywords: $("seoKeywords").value.trim(),
           relatedProducts: Array.from(pickedRelated),
           fit: $("hlFit").value.trim(), fabric: $("hlFabric").value.trim(), neck: $("hlNeck").value.trim(),
-          sleeveStyling: $("hlSleeve").value.trim(), sleeveLength: $("hlSleeveLen").value.trim(), technique: $("hlTech").value.trim()
+          sleeveStyling: $("hlSleeve").value.trim(), sleeveLength: $("hlSleeveLen").value.trim(), technique: $("hlTech").value.trim(),
+
+          // ADDITIONAL DETAILS (set type = first highlight)
+          setType: setKey,                                   // "top" | "2pc" | "3pc" | ""
+          setLabel: setInfo ? setInfo.label : "",            // "Top Only" / "2 Piece Set" / "3 Piece Set"
+          setPieces: setInfo ? setInfo.pieces : 0,           // 1 / 2 / 3
+          setIncludes: setInfo ? setInfo.includes : "",      // "Top + Bottomwear + Dupatta"
+          bottomFabric: noBottom ? "" : $("hlBottomFabric").value.trim(),
+          dupatta: noDupatta ? "" : $("hlDupatta").value.trim(),
+          pattern: $("hlPattern").value.trim(),
+          occasion: $("hlOccasion").value.trim()
         };
 
         if (editId) {

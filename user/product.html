@@ -1288,7 +1288,45 @@
       font-size: 15px;
       color: var(--pd-ink);
     }
+    /* SET TYPE highlight (first item) */
+    .pd-hl-item.pd-hl-set {
+      grid-column: 1 / -1;
+      background: var(--pd-soft);
+      border: 1px solid #f3d3df;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
 
+    .pd-hl-set span {
+      color: var(--pd-accent);
+      font-weight: 500;
+    }
+
+    .pd-hl-set b {
+      font-weight: 600;
+      font-size: 17px;
+      color: var(--pd-accent);
+    }
+
+    .pd-hl-set small {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--pd-muted);
+    }
+
+    .pd-set-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border: 1px solid #f3d3df;
+      background: var(--pd-soft);
+      color: var(--pd-accent);
+      font: 600 11px "Jost", sans-serif;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      border-radius: 2px;
+    }
     /* 🔥 PREMIUM MEESHO-STYLE URGENCY BOX 🔥 */
     .pd-urgency {
       margin: 16px 0 22px 0;
@@ -2171,7 +2209,6 @@
         <h1 class="pd-name" id="pdName">Loading…</h1>
         <div class="pd-price" id="pdPrice"></div>
       </div>
-      <p class="pd-tax">Tax included.</p>
       <div class="pd-badges"><span class="pd-cert"><i class="fa-solid fa-award"></i> Certified</span></div>
 
       <!-- 🔥 URGENCY BAR (Meesho Style) 🔥 -->
@@ -2802,6 +2839,49 @@
         $("pdCartBtn").textContent = "Unavailable";
         document.title = "Product not found — AURA";
       }
+      /* ---------- SET TYPE + ADDITIONAL DETAILS (Key Highlights-ku mela) ---------- */
+      var SET_MAP = {
+        "1pc": { label: "One Piece", includes: "Single piece (Jumpsuit / Dress)" },
+        top: { label: "Top Only", includes: "Top only (single piece)" },
+        "2pc": { label: "2 Piece Set", includes: "Top + Bottomwear" },
+        "3pc": { label: "3 Piece Set", includes: "Top + Bottomwear + Dupatta" }
+      };
+
+      function renderExtraHighlights(p) {
+        // pazhaya items remove (color / product maarumbodhu duplicate aagaadhu)
+        document.querySelectorAll(".pd-hl-extra").forEach(function (n) { n.remove(); });
+        var oldBadge = document.getElementById("pdSetBadge");
+        if (oldBadge) oldBadge.remove();
+
+        var set = SET_MAP[p.setType] || null;
+        var setLabel = p.setLabel || (set && set.label) || "";
+        var setIncl = p.setIncludes || (set && set.includes) || "";
+
+        var html = "";
+
+        // 1) SET TYPE (always first)
+        if (setLabel) {
+          html += '<div class="pd-hl-item pd-hl-extra pd-hl-set"><span>Set Type</span><b>' + esc(setLabel) + '</b>' +
+            (setIncl ? '<small>' + esc(setIncl) + '</small>' : '') + '</div>';
+
+          var badges = document.querySelector(".pd-badges");
+          if (badges) badges.insertAdjacentHTML("beforeend", '<span class="pd-set-badge" id="pdSetBadge">' + esc(setLabel) + '</span>');
+        }
+
+        // 2) matha important details (value irundha mattum)
+        var dupatta = p.dupatta || (p.setType === "2pc" ? "No Dupatta" : "");
+        [
+          ["Bottomwear Fabric", p.bottomFabric],
+          ["Dupatta", dupatta],
+          ["Pattern", p.pattern],
+          ["Occasion", p.occasion]
+        ].forEach(function (r) {
+          if (r[1]) html += '<div class="pd-hl-item pd-hl-extra"><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>';
+        });
+
+        var h4 = $("pdHighlights").querySelector("h4");
+        if (h4 && html) h4.insertAdjacentHTML("afterend", html);
+      }
 
       /* ---------- per-color variant (own price, MRP, sizes, size prices, size-wise stock) ---------- */
       function V(color) {
@@ -3339,7 +3419,8 @@
         $("hlSleeve").textContent = p.sleeveStyling || d.sleeve;
         $("hlSleeveLen").textContent = p.sleeveLength || d.sleeveLen;
         $("hlTech").textContent = p.technique || d.tech;
-
+        renderExtraHighlights(p);
+        
         $("pdDescTxt").textContent = p.description ||
           "A thoughtfully designed piece from the AURA collection, crafted with premium fabric and finished with an elegant silhouette for effortless everyday style.";
 
