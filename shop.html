@@ -1631,8 +1631,7 @@
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
   <meta name="author" content="AURA">
   <meta name="theme-color" content="#a34d68">
-  <link rel="canonical" href="https://www.aura-vibez.com/shop.html">
-  <link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
   <meta property="og:site_name" content="AURA">
   <meta property="og:locale" content="en_IN">
   <meta property="og:type" content="website">
@@ -1670,6 +1669,45 @@
       }
     }
   </style>
+<!-- AURA-CANON-START (dynamic rel="canonical" for shop categories) -->
+<script>
+(function () {
+  var ORIGIN = "https://www.aura-vibez.com", PATH = "/user/shop.html";
+  var SELF = ["office-wear", "t-shirt", "jump-suit", "maxi-dresses", "leggings", "shawls", "college-wear", "night-suits", "palazzo", "kurta-sets", "crop-tops", "dresses|maxi-dresses", "dresses|floral-dresses", "dresses|casual-dresses"];
+  var p = new URLSearchParams(location.search);
+  var cat = p.get("cat"), type = p.get("type");
+  var key = cat ? (type ? cat + "|" + type : cat) : "";
+  var href = ORIGIN + PATH;
+  if (key && SELF.indexOf(key) > -1) {
+    href += "?cat=" + encodeURIComponent(cat) + (type ? "&type=" + encodeURIComponent(type) : "");
+  }
+  var l = document.createElement("link");
+  l.rel = "canonical"; l.href = href;
+  document.head.appendChild(l);
+})();
+</script>
+<!-- AURA-CANON-END -->
+<!-- AURA-SHOP-TITLE-START -->
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var slug = p.get("type") || p.get("cat");
+  if (!slug) return;
+  var label = slug.replace(/-/g, " ").replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+  var title = label + " for Women | AURA";
+  var desc = "Shop " + label + " online at AURA. Made-to-order fit, free shipping over \u20B9999 and easy 7-day returns across India.";
+  document.title = title;
+  function set(sel, attr, key, val) {
+    var el = document.querySelector(sel);
+    if (!el) { el = document.createElement("meta"); el.setAttribute(attr, key); document.head.appendChild(el); }
+    el.setAttribute("content", val);
+  }
+  set('meta[name="description"]', "name", "description", desc);
+  set('meta[property="og:title"]', "property", "og:title", title);
+  set('meta[property="og:description"]', "property", "og:description", desc);
+})();
+</script>
+<!-- AURA-SHOP-TITLE-END -->
 </head>
 
 <body class="collections-page hy-page">

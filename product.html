@@ -2133,12 +2133,62 @@
       border-radius: 8px;
     }
   </style>
-  <link rel="canonical" href="https://www.aura-vibez.com/product.html">
-  <meta property="og:title" content="Product — AURA">
+<meta property="og:title" content="Product — AURA">
   <meta property="og:description" content="Shop this AURA style: premium women's wear with made-to-order fit, free shipping over ₹999 and easy 7-day returns.">
   <meta property="og:image" content="https://www.aura-vibez.com/assets/logo.webp">
   <meta property="og:url" content="https://www.aura-vibez.com/product.html">
   <meta property="og:type" content="website">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<!-- AURA-PRODUCT-SEO-START -->
+<script type="module">
+import { db, doc, getDoc } from "./js/firebase.js";
+(async function () {
+  try {
+    var id = new URLSearchParams(location.search).get("id");
+    if (!id) return;
+    var s = await getDoc(doc(db, "products", id));
+    if (!s.exists()) return;
+    var p = s.data(), D = "https://www.aura-vibez.com";
+    var name = p.name || "AURA Style";
+    var price = Number(p.price) || 0;
+    var ci = p.colorImages && Object.values(p.colorImages)[0];
+    var img = (Array.isArray(p.images) && p.images[0]) || p.image || p.imageUrl || p.image1 || (ci && (ci.front || ci.back)) || "";
+    var raw = String(p.description || p.desc || "").replace(/\s+/g, " ").trim();
+    var desc = (raw ? raw.slice(0, 120) + " " : "") + "Buy " + name + " at \u20B9" + price +
+               ". Made-to-order fit, free shipping over \u20B9999, easy 7-day returns.";
+    desc = desc.slice(0, 160);
+    var url = D + location.pathname + "?id=" + encodeURIComponent(id);
+
+    document.title = name + " | AURA";
+    function meta(sel, attr, key, val) {
+      var el = document.querySelector(sel);
+      if (!el) { el = document.createElement("meta"); el.setAttribute(attr, key); document.head.appendChild(el); }
+      el.setAttribute("content", val);
+    }
+    meta('meta[name="description"]', "name", "description", desc);
+    meta('meta[property="og:title"]', "property", "og:title", name + " | AURA");
+    meta('meta[property="og:description"]', "property", "og:description", desc);
+    meta('meta[property="og:url"]', "property", "og:url", url);
+    if (img) meta('meta[property="og:image"]', "property", "og:image", /^http/.test(img) ? img : D + "/" + img.replace(/^\.?\//, ""));
+    var c = document.querySelector('link[rel="canonical"]');
+    if (!c) { c = document.createElement("link"); c.rel = "canonical"; document.head.appendChild(c); }
+    c.href = url;
+    if (String(p.status || "active").toLowerCase() !== "active") meta('meta[name="robots"]', "name", "robots", "noindex");
+
+    var ld = document.createElement("script");
+    ld.type = "application/ld+json";
+    ld.textContent = JSON.stringify({
+      "@context": "https://schema.org", "@type": "Product", "name": name,
+      "image": img ? [/^http/.test(img) ? img : D + "/" + img.replace(/^\.?\//, "")] : undefined,
+      "description": desc, "brand": { "@type": "Brand", "name": "AURA" },
+      "offers": { "@type": "Offer", "url": url, "priceCurrency": "INR", "price": String(price),
+                  "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition" }
+    });
+    document.head.appendChild(ld);
+  } catch (e) { console.warn("product seo:", e); }
+})();
+</script>
+<!-- AURA-PRODUCT-SEO-END -->
 </head>
 
 <body class="pd-page">
